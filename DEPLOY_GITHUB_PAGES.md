@@ -1,6 +1,6 @@
 # 部署到 GitHub Pages 指南
 
-把 `dlt-app` 发布成一个可通过 HTTPS 访问、能"添加到手机主屏幕"的 PWA。
+把 `dlt-tool` 发布成一个可通过 HTTPS 访问、能"添加到手机主屏幕"的 PWA。
 
 > 本项目结构：**纯静态站点，无构建步骤**。仓库根目录即站点根目录，直接放行即可。
 
@@ -14,7 +14,7 @@
 | `.gitignore` | ✅ 已创建（忽略系统文件、node_modules、日志等） |
 | `manifest.json` | ✅ 已修正：删除了 `id`（原为 `/`，在子路径下会算错 PWA 身份），其余路径全为相对 `./` |
 | 资源引用 | ✅ 已全量扫描，无任何 `/` 开头的绝对路径 |
-| Service Worker scope | ✅ `sw.js` 与页面同目录，部署到 `/dlt-app/` 后默认 scope 正好是 `/dlt-app/`，**无需 `Service-Worker-Allowed`** |
+| Service Worker scope | ✅ `sw.js` 与页面同目录，部署到 `/dlt-tool/` 后默认 scope 正好是 `/dlt-tool/`，**无需 `Service-Worker-Allowed`** |
 | git 仓库 | ✅ 已 `git init`，默认分支 `main` |
 
 ---
@@ -22,7 +22,7 @@
 ## 二、创建 GitHub 仓库
 
 1. 浏览器打开 <https://github.com/new>
-2. **Repository name** 填：`dlt-app`
+2. **Repository name** 填：`dlt-tool`
 3. 可见性选 **Public**（⚠️ 见下方说明，私有仓库无法免费使用 Pages）
 4. **不要**勾选 "Add a README file" / ".gitignore" / "license"（保持空仓库，避免与本地冲突）
 5. 点 **Create repository**
@@ -44,11 +44,11 @@
 ### 方式 A：命令行推送（你已有 GitHub 凭据）
 
 ```bash
-cd D:\DeepseekWorkspace\dlt-app
+cd D:\DeepseekWorkspace\dlt-tool
 
 git add -A
 git commit -m "feat: 大乐透统计与趣味选号 PWA（GitHub Pages 版）"
-git remote add origin https://github.com/zhanyi31/dlt-app.git
+git remote add origin https://github.com/zhanyi31/dlt-tool.git
 git push -u origin main
 ```
 
@@ -73,16 +73,16 @@ GitHub 自 2021 年起**不再接受账号密码**，必须用 Personal Access T
 或用命令行临时携带 token（token 会留在命令历史里，注意安全）：
 
 ```bash
-git remote set-url origin https://<TOKEN>@github.com/zhanyi31/dlt-app.git
+git remote set-url origin https://<TOKEN>@github.com/zhanyi31/dlt-tool.git
 git push -u origin main
-git remote set-url origin https://github.com/zhanyi31/dlt-app.git   # 推完还原
+git remote set-url origin https://github.com/zhanyi31/dlt-tool.git   # 推完还原
 ```
 
 ### 方式 B：网页上传（完全不需要命令行和凭据，最适合新手）
 
-1. 打开刚创建的仓库页 `https://github.com/zhanyi31/dlt-app`
+1. 打开刚创建的仓库页 `https://github.com/zhanyi31/dlt-tool`
 2. 点 **uploading an existing file**（或 Add file → Upload files）
-3. 把 `D:\DeepseekWorkspace\dlt-app\` 下的**所有文件**拖进去：
+3. 把 `D:\DeepseekWorkspace\dlt-tool\` 下的**所有文件**拖进去：
    - `index.html`、`app.css`、`app.js`、`core.js`、`data.js`、`sw.js`
    - `manifest.json`、`.nojekyll`、`.gitignore`、`README.md`、`DEPLOY_GITHUB_PAGES.md`
    - 以及整个 `icons/` 文件夹
@@ -95,7 +95,7 @@ git remote set-url origin https://github.com/zhanyi31/dlt-app.git   # 推完还�
 
 ### 方式 C：GitHub Desktop
 
-安装 GitHub Desktop → File → Add local repository → 选 `D:\DeepseekWorkspace\dlt-app` → Publish repository。
+安装 GitHub Desktop → File → Add local repository → 选 `D:\DeepseekWorkspace\dlt-tool` → Publish repository。
 
 ---
 
@@ -111,7 +111,7 @@ git remote set-url origin https://github.com/zhanyi31/dlt-app.git   # 推完还�
 访问地址：
 
 ```
-https://zhanyi31.github.io/dlt-app/
+https://zhanyi31.github.io/dlt-tool/
 ```
 
 > 部署状态可在仓库 **Actions** 标签页或 Settings → Pages 里看到进度。
@@ -123,7 +123,7 @@ https://zhanyi31.github.io/dlt-app/
 此前实测，本机在公司网络代理下访问 `github.io` 与 `pages.github.com` 返回
 **HTTP 407（代理需要身份验证）**，访问 `github.com` 仓库页则正常。
 
-**这意味着：桌面浏览器可能打不开 `https://zhanyi31.github.io/dlt-app/`，但手机用移动网络通常可以。**
+**这意味着：桌面浏览器可能打不开 `https://zhanyi31.github.io/dlt-tool/`，但手机用移动网络通常可以。**
 
 请务必用**手机 4G/5G 网络**打开该地址实测确认：
 
@@ -159,7 +159,7 @@ https://zhanyi31.github.io/dlt-app/
 | **HTTPS** | ✅ 强制启用 | 满足 PWA 安装的硬性要求 |
 | **`sw.js` MIME** | ✅ `application/javascript` | Pages 按扩展名返回标准 MIME，SW 可正常注册 |
 | **`manifest.json` MIME** | ⚠️ 通常为 `application/json` | 浏览器普遍接受；若控制台有 MIME 警告不影响安装 |
-| **`Service-Worker-Allowed`** | ❌ 不支持自定义响应头 | **本项目不需要**：`sw.js` 与页面同目录，默认 scope 恰为 `/dlt-app/`，覆盖全部资源 |
+| **`Service-Worker-Allowed`** | ❌ 不支持自定义响应头 | **本项目不需要**：`sw.js` 与页面同目录，默认 scope 恰为 `/dlt-tool/`，覆盖全部资源 |
 | **自定义缓存头** | ❌ 不支持 | 无法精细控制缓存；靠 `sw.js` 的 `CACHE_VERSION` 控制版本，改动后手动升版本号 |
 | **部署延迟** | ⏱ 推送后约 1 分钟 | 更新后需等部署完成，SW 才会拉到新文件 |
 
@@ -173,7 +173,7 @@ https://zhanyi31.github.io/dlt-app/
 
 ### 更新后如何让用户拿到新版本
 
-`sw.js` 里的 `CACHE_VERSION` 是缓存版本号。**每次发布功能性更新时，把它改一下**（如 `dlt-app-v1` → `dlt-app-v2`），
+`sw.js` 里的 `CACHE_VERSION` 是缓存版本号。**每次发布功能性更新时，把它改一下**（如 `dlt-tool-v1` → `dlt-tool-v2`），
 旧缓存会自动清除，用户下次打开即拿到新版。
 
 ---
@@ -195,7 +195,7 @@ https://zhanyi31.github.io/dlt-app/
 
 1. 用桌面版 `../dlt/fetch_data.py` 抓取，或在页面点「联网更新」
 2. 生成精简的 `data.js`（`window.DLT_DATA = {meta, draws};`）
-3. 替换 `dlt-app/data.js`
+3. 替换 `dlt-tool/data.js`
 4. `git add data.js && git commit -m "chore: 更新开奖数据至 xxxxx 期" && git push`
 5. 等 Pages 部署完成（约 1 分钟）
 

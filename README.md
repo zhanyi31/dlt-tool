@@ -49,10 +49,10 @@
 
 速览：
 
-1. 在 GitHub 建**公开**仓库 `dlt-app`（⚠️ 免费账号私有仓库无法开 Pages）
+1. 在 GitHub 建**公开**仓库 `dlt-tool`（⚠️ 免费账号私有仓库无法开 Pages）
 2. 推送代码，或直接用网页 Upload files 上传本目录全部文件
 3. 仓库 **Settings → Pages** → Source 选 `Deploy from a branch` → `main` + `/ (root)` → Save
-4. 等待约 1 分钟，访问 `https://<用户名>.github.io/dlt-app/`
+4. 等待约 1 分钟，访问 `https://<用户名>.github.io/dlt-tool/`
 5. 手机打开该地址 → 按第二章「添加到主屏幕」
 
 > ⚠️ 公司网络访问 `github.io` 可能被代理拦截（实测 407），请用**手机移动网络**实测打开。
@@ -97,7 +97,7 @@
 ## 五、目录结构
 
 ```
-dlt-app/
+dlt-tool/
 ├── index.html      # 页面结构（4 个 Tab：统计/选号/历史/数据）
 ├── app.css         # 移动端样式（安全区、≥44px 触控、底部 Tab）
 ├── core.js         # 纯算法层：统计 + 梅花易数 + 加权选号（复用自已验收版本）
@@ -150,7 +150,7 @@ dlt-app/
 
 ## 八、与桌面版的区别
 
-| | 桌面版 `../dlt/` | 本移动版 `dlt-app/` |
+| | 桌面版 `../dlt/` | 本移动版 `dlt-tool/` |
 |---|---|---|
 | 打开方式 | 双击 html（file://） | 浏览器访问 HTTPS/域名 |
 | 数据更新 | Windows .bat + 自定义协议 | 页面内一键联网 / 手动导入 |
