@@ -106,7 +106,7 @@ git remote set-url origin https://github.com/zhanyi31/dlt-tool.git   # 推完还
 3. **Source** 选 **Deploy from a branch**
 4. **Branch** 选 `main`，右侧目录选 **`/ (root)`**
 5. 点 **Save**
-6. 等待约 **1 分钟**（首次部署有时要 1~3 分钟），页面上方会出现绿色提示与网址
+6. 等待约 **1 分钟**（首次部署有时要 1 至 3 分钟），页面上方会出现绿色提示与网址
 
 访问地址：
 
@@ -229,7 +229,7 @@ https://zhanyi31.github.io/dlt-tool/
 
 | 症状 | 原因与处理 |
 |------|-----------|
-| 打开是 404 | Pages 未开启，或分支/目录选错；确认 Source = `main` + `/ (root)`，并等够 1~2 分钟 |
+| 打开是 404 | Pages 未开启，或分支/目录选错；确认 Source = `main` + `/ (root)`，并等够 1 至 2 分钟 |
 | 页面能开但样式全无 | 资源路径问题；确认上传时保持了目录结构（`icons/` 是文件夹） |
 | 页面正常但装不成 PWA | 必须是 **HTTPS** 且经浏览器访问；`file://` 双击打开无法安装。检查 manifest 是否 200 |
 | 「添加到主屏幕」后打开是空白 | 多为 `sw.js` 缓存了旧版；改 `CACHE_VERSION` 重新部署，或清除站点数据后重装 |
