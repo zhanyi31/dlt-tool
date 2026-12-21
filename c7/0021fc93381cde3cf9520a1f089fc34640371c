@@ -1,0 +1,34 @@
+.gitattributes
+  h_b58517e0e607bf 1-9
+.gitignore
+  h_b58517e0e607bf 1-21
+DEPLOY_GITHUB_PAGES.md
+  h_b58517e0e607bf 1-238
+README.md
+  h_b58517e0e607bf 1-161
+app.css
+  h_b58517e0e607bf 1-197
+app.js
+  h_b58517e0e607bf 1-509
+core.js
+  h_b58517e0e607bf 1-289
+data.js
+  h_b58517e0e607bf 1
+index.html
+  h_b58517e0e607bf 1-179
+manifest.json
+  h_b58517e0e607bf 1-49
+sw.js
+  h_b58517e0e607bf 1-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6+huawei.4",
+  "base_commit_sha": "c70021fc93381cde3cf9520a1f089fc34640371c",
+  "prompts": {},
+  "humans": {
+    "h_b58517e0e607bf": {
+      "author": "zhanyi 30072094 <zhanyi8@h-partners.com>"
+    }
+  }
+}
