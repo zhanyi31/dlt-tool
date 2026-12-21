@@ -1,5 +1,12 @@
-/* 大乐透 PWA — 移动端样式（Mobile First）
- * 设计约束：正文 ≥16px、触控区域 ≥44px、适配安全区、单列布局、底部 Tab
+/* 大乐透 PWA — 响应式样式（Mobile First，三档断点）
+ *
+ * 断点：
+ *   < 640px        手机：单列、底部 Tab、触控 ≥44px、正文 16px
+ *   640 – 1023px   平板：容器 92%、统计卡 2 列
+ *   ≥ 1024px       桌面：容器 1120px、顶部横向导航、双列栅格、紧凑历史表
+ *
+ * 设计语言（三档统一）：藏青 #1a2a5e 主色、红球 #d23b3b、蓝球 #3b6fd2、
+ *                       白卡 + 12px 圆角 + 统一浅阴影。
  */
 :root {
   --navy: #1a2a5e;
@@ -12,11 +19,21 @@
   --card: #fff;
   --red: #d23b3b;
   --blue: #3b6fd2;
+  --hover: #f0f3f9;
+  --focus: #9db0d8;
   --ok-bg: #eaf7ec;  --ok-line: #93c9a0;  --ok-fg: #20602f;
   --warn-bg: #fff3e0; --warn-line: #f0c060; --warn-fg: #9a6200;
   --err-bg: #fdeaea; --err-line: #e0a0a0; --err-fg: #8d2020;
   --info-bg: #eef4ff; --info-line: #a9c2ea; --info-fg: #1e4173;
+
+  /* 统一视觉语言：三档共用 */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 4px rgba(30, 40, 80, .07);
+  --shadow-md: 0 2px 10px rgba(30, 40, 80, .09);
+  --tap: 44px;              /* 移动端最小触控尺寸 */
   --tabbar-h: 56px;
+  --shell: 1120px;          /* 桌面容器宽度 */
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
 }
@@ -31,11 +48,12 @@ body {
   color: var(--text);
   font-size: 16px;
   line-height: 1.6;
+  /* 手机端给底部固定 Tab 留出空间 */
   padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 8px);
   overflow-x: hidden;
 }
 
-/* ---------------- 顶部免责声明（首屏醒目常驻） ---------------- */
+/* ---------------- 顶部免责声明（首屏醒目常驻，三档均保留） ---------------- */
 .disclaimer-bar {
   position: sticky; top: 0; z-index: 50;
   background: linear-gradient(180deg, #fff6e6, #fff1d9);
@@ -44,6 +62,7 @@ body {
   font-size: 13px; line-height: 1.45; color: #8a5600;
   text-align: center;
 }
+.disclaimer-bar > div { max-width: 100%; margin: 0 auto; }
 .disclaimer-bar b { color: #b35400; }
 
 /* ---------------- 页头 ---------------- */
@@ -55,42 +74,51 @@ body {
 /* ---------------- 卡片 ---------------- */
 .container { padding: 0 12px; }
 .card {
-  background: var(--card); border-radius: 12px; padding: 14px;
-  margin: 10px 0; box-shadow: 0 1px 4px rgba(30, 40, 80, .07);
+  background: var(--card); border-radius: var(--radius); padding: 14px;
+  margin: 10px 0; box-shadow: var(--shadow);
+  transition: box-shadow .2s;
 }
 .card h2 { font-size: 16px; color: var(--navy); margin-bottom: 10px; }
 .card h2 small { display: block; font-weight: normal; color: var(--muted); font-size: 12px; margin-top: 2px; }
 
-/* ---------------- 工具栏（控件 ≥44px） ---------------- */
+/* ---------------- 工具栏 ---------------- */
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
 .toolbar label { font-size: 15px; color: #555; }
 
 select, button, input[type="date"], input[type="file"] {
-  min-height: 44px; padding: 0 12px;
-  border: 1px solid var(--line); border-radius: 8px;
+  min-height: var(--tap); padding: 0 12px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
   background: #fff; font-size: 16px; color: var(--text);
   font-family: inherit;
+  transition: border-color .2s, background .2s, box-shadow .2s;
 }
 select { padding-right: 28px; }
 button { cursor: pointer; }
 
+/* 桌面/平板：下拉与输入框的 hover 反馈 */
+select:hover, input[type="date"]:hover { border-color: var(--navy); }
+select:focus-visible, input:focus-visible, button:focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 2px;
+}
+
 .btn-primary {
   min-height: 46px; width: 100%; background: var(--navy); color: #fff;
-  border: none; border-radius: 8px; font-size: 17px; font-weight: 600;
+  border: none; border-radius: var(--radius-sm); font-size: 17px; font-weight: 600;
 }
-.btn-primary:active { background: var(--navy-light); }
 .btn-primary:hover { background: var(--navy-light); }
+.btn-primary:active { background: var(--navy-light); }
 .btn-primary[disabled] { background: #9aa6c0; cursor: default; }
 
 .btn-ghost {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   background: #fff; border: 1px solid var(--line); color: var(--navy);
-  font-size: 15px; border-radius: 8px;
+  font-size: 15px; border-radius: var(--radius-sm); min-height: var(--tap);
 }
+.btn-ghost:hover { background: var(--hover); border-color: var(--navy); }
 .btn-ghost:active { background: #e4e9f3; border-color: var(--navy); }
 .btn-ghost svg { flex: none; display: block; }
 
-/* ---------------- 号码球 ---------------- */
+/* ---------------- 号码球（三档一致） ---------------- */
 .numball {
   display: inline-flex; align-items: center; justify-content: center;
   width: 40px; height: 40px; border-radius: 50%;
@@ -101,22 +129,28 @@ button { cursor: pointer; }
 .numball.back { background: var(--blue); }
 .numball.small { width: 30px; height: 30px; font-size: 14px; margin: 2px; }
 
-/* ---------------- 热力网格（替代 35 行纵向长列表） ---------------- */
+/* ---------------- 热力网格 ----------------
+ * 手机：自适应列（最小 46px）
+ * 桌面：固定列数，避免宽容器里单格被拉宽失真 */
 .heat-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
   gap: 6px; margin-top: 6px;
 }
 .heat-cell {
-  border-radius: 8px; padding: 5px 2px; text-align: center;
+  border-radius: var(--radius-sm); padding: 5px 2px; text-align: center;
   font-size: 15px; font-weight: 600; color: #fff;
   font-variant-numeric: tabular-nums; line-height: 1.25;
+  transition: transform .15s, box-shadow .15s;
 }
 .heat-cell .cnt { display: block; font-size: 11px; font-weight: 400; opacity: .9; }
 .heat-legend { font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; }
 
 /* ---------------- 统计小卡 ---------------- */
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.stat-item { background: #f8f9fc; border-radius: 10px; padding: 10px; }
+.stat-item {
+  background: #f8f9fc; border-radius: 10px; padding: 10px;
+  transition: background .2s;
+}
 .stat-item .k { font-size: 12px; color: var(--muted); }
 .stat-item .v { font-size: 17px; font-weight: 700; color: var(--navy); margin-top: 2px; }
 
@@ -143,11 +177,14 @@ button { cursor: pointer; }
 .gua-info .row { margin: 3px 0; }
 .gua-info .row b { color: var(--navy); }
 
-/* ---------------- 历史列表（分页 + 卡片行） ---------------- */
+/* ---------------- 历史列表 ---------------- */
 .hist-list { margin-top: 6px; }
+.hist-head { display: none; }        /* 仅桌面显示表头 */
 .hist-item {
   display: flex; align-items: center; gap: 8px;
   padding: 10px 4px; border-bottom: 1px solid var(--line-light);
+  border-radius: var(--radius-sm);
+  transition: background .15s;
 }
 .hist-item:last-child { border-bottom: none; }
 .hist-meta { flex: none; width: 78px; }
@@ -166,7 +203,7 @@ button { cursor: pointer; }
 .status.warn { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-fg); }
 .status.err  { background: var(--err-bg);  border-color: var(--err-line);  color: var(--err-fg); }
 
-/* ---------------- 底部 Tab ---------------- */
+/* ---------------- 导航（手机=底部固定） ---------------- */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
   display: flex; background: #fff; border-top: 1px solid var(--line-light);
@@ -177,21 +214,186 @@ button { cursor: pointer; }
   flex: 1; min-height: var(--tabbar-h); border: none; background: transparent;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; font-size: 12px; color: var(--muted); border-radius: 0; padding: 4px 0;
+  transition: color .2s, background .2s;
 }
 .tabbar button .ico { font-size: 20px; line-height: 1; }
 .tabbar button.active { color: var(--navy); font-weight: 700; }
+.tabbar button:hover { background: var(--hover); color: var(--navy); }
 
 /* ---------------- 工具 ---------------- */
 .hidden { display: none !important; }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 .center { text-align: center; }
-.spin { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -2px; }
+.spin {
+  display: inline-block; width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+  border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -2px;
+}
 @keyframes sp { to { transform: rotate(360deg); } }
 
-/* ---------------- 平板/桌面（保留可用性，非主要目标） ---------------- */
-@media (min-width: 700px) {
-  .container { max-width: 720px; margin: 0 auto; }
-  .app-header, .disclaimer-bar > div { max-width: 720px; margin: 0 auto; }
-  .stat-grid { grid-template-columns: repeat(3, 1fr); }
+/* ============================================================
+ * 平板：640px – 1023px
+ * ============================================================ */
+@media (min-width: 640px) {
+  .container { padding: 0 16px; }
+  .card { padding: 16px; margin: 12px 0; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .heat-grid { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 7px; }
+  .heat-cell { padding: 7px 2px; font-size: 16px; }
+  .heat-cell .cnt { font-size: 12px; }
+  /* 选号控件两列 */
+  .pick-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+  .pick-controls .toolbar { margin-bottom: 0; }
+  .pick-controls .btn-primary { grid-column: 1 / -1; }
+  /* 数据页两列 */
+  #page-data { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  #page-data.hidden { display: none !important; }
+  #page-data > .card { margin: 0; }
+}
+
+/* ============================================================
+ * 桌面：≥ 1024px
+ *   容器 1120px、顶部横向导航、统计双列、紧凑历史表
+ * ============================================================ */
+@media (min-width: 1024px) {
+  body {
+    font-size: 15px;
+    /* 桌面无底部 Tab，去掉为其预留的空白 */
+    padding-bottom: 24px;
+  }
+
+  /* ---- 顶部导航（替换底部固定 Tab） ---- */
+  .tabbar {
+    position: sticky; top: 0; bottom: auto;
+    max-width: var(--shell); margin: 0 auto;
+    border-top: none; border-bottom: 1px solid var(--line-light);
+    box-shadow: 0 1px 6px rgba(30, 40, 80, .05);
+    padding-bottom: 0; border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  }
+  .tabbar button {
+    flex: 0 1 auto; min-height: 48px; min-width: 108px;
+    flex-direction: row; gap: 7px; font-size: 15px; padding: 0 18px;
+    border-bottom: 2px solid transparent;
+  }
+  .tabbar button .ico { font-size: 17px; }
+  .tabbar button.active {
+    color: var(--navy); font-weight: 700; border-bottom-color: var(--navy);
+    background: transparent;
+  }
+  .tabbar button:hover { background: var(--hover); }
+
+  /* ---- 容器与页头 ---- */
+  .container { max-width: var(--shell); margin: 0 auto; padding: 0 20px; }
+  .app-header,
+  .disclaimer-bar > div { max-width: var(--shell); margin: 0 auto; }
+  .app-header { padding: 18px 20px 4px; }
+  .app-header h1 { font-size: 22px; }
+  .app-header .data-line { font-size: 13px; }
+
+  /* 桌面端导航吸顶，免责声明保持静态（仍在首屏顶部，避免与吸顶导航重叠） */
+  .disclaimer-bar { position: static; padding: 9px 20px; font-size: 13px; }
+
+  /* ---- 卡片：更接近桌面版的紧凑度 ---- */
+  .card { padding: 18px 20px; margin: 14px 0; box-shadow: var(--shadow); }
+  .card:hover { box-shadow: var(--shadow-md); }
+  .card h2 { font-size: 16px; }
+
+  /* ---- 桌面控件尺寸：放松触控要求，但不小于 36px ---- */
+  select, button, input[type="date"], input[type="file"] {
+    min-height: 38px; font-size: 14px; padding: 0 12px;
+  }
+  .btn-primary { width: auto; min-height: 40px; font-size: 15px; padding: 0 26px; }
+  .btn-ghost { min-height: 38px; font-size: 14px; }
+
+  /* ---- 统计页：左列频率 / 右列冷热+形态 ---- */
+  #page-stat {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 16px; align-items: start;
+  }
+  #page-stat.hidden { display: none !important; }
+  #page-stat > .card { margin: 0; }
+  /* 窗口选择：横跨两列 */
+  #page-stat > .card:first-child { grid-column: 1 / -1; }
+  #page-stat > .card:nth-child(2) { grid-column: 1; grid-row: 2 / span 2; }
+  #page-stat > .card:nth-child(3) { grid-column: 2; grid-row: 2; }
+  #page-stat > .card:nth-child(4) { grid-column: 2; grid-row: 3; }
+
+  /* 热力格：桌面固定列数，避免被拉伸 */
+  #heatFront { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+  #heatBack { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .heat-grid { gap: 7px; }
+  .heat-cell { padding: 8px 2px; font-size: 15px; }
+  .heat-cell:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(30,40,80,.16); }
+
+  .stat-grid { gap: 10px; }
+  .stat-item { padding: 11px 12px; }
+  .stat-item:hover { background: #f2f5fb; }
+  .stat-item .v { font-size: 16px; }
+
+  /* ---- 选号页：控件横向一行 ---- */
+  .pick-controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+  }
+  .pick-controls .toolbar {
+    margin-bottom: 0; flex: 0 1 190px; min-width: 150px;
+    flex-wrap: nowrap;
+  }
+  .pick-controls .toolbar label { flex: none; white-space: nowrap; }
+  .pick-controls .toolbar select,
+  .pick-controls .toolbar input { width: 100%; min-width: 0; }
+  .pick-controls .btn-primary { flex: 0 0 auto; white-space: nowrap; }
+
+  /* 选号 + 卦象：双列 */
+  #page-pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+    gap: 16px; align-items: start;
+  }
+  #page-pick.hidden { display: none !important; }
+  #page-pick > .card { margin: 0; }
+
+  .gua-symbol { font-size: 24px; }
+  .gua-info { font-size: 14px; }
+
+  /* ---- 历史：紧凑表格化 ---- */
+  .hist-head {
+    display: grid; grid-template-columns: 110px 130px 1fr;
+    gap: 12px; padding: 8px 10px; margin-top: 4px;
+    font-size: 12px; color: var(--muted); font-weight: 600;
+    background: var(--hover); border-radius: var(--radius-sm);
+    position: sticky; top: 48px; z-index: 1;
+  }
+  .hist-item {
+    display: grid; grid-template-columns: 110px 130px 1fr;
+    gap: 12px; align-items: center; padding: 6px 10px;
+    border-bottom: 1px solid var(--line-light); cursor: pointer;
+  }
+  .hist-item:hover { background: var(--hover); }
+  .hist-meta { width: auto; display: contents; }
+  .hist-meta .iss { font-size: 14px; }
+  .hist-meta .dt { font-size: 13px; color: var(--text); }
+  .hist-nums { display: flex; align-items: center; }
+  /* 桌面号码球略小，保证一行放得下且密度合适 */
+  .hist-nums .numball.small { width: 28px; height: 28px; font-size: 13px; margin: 1px 2px; }
+
+  /* ---- 数据页两列 ---- */
+  #page-data { gap: 16px; }
+  #btnNetUpdate, #importFile { width: 100%; }
+}
+
+/* ============================================================
+ * 大屏微调：≥ 1440px
+ * ============================================================ */
+@media (min-width: 1440px) {
+  :root { --shell: 1240px; }
+  .heat-cell { padding: 9px 2px; font-size: 16px; }
+  .hist-head { grid-template-columns: 130px 150px 1fr; }
+  .hist-item { grid-template-columns: 130px 150px 1fr; }
+}
+
+/* 减少动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
 }

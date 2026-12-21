@@ -28,6 +28,14 @@
   <div class="data-line" id="dataMeta">数据加载中…</div>
 </header>
 
+<!-- ================= 导航（手机=底部固定 / 桌面=顶部横向） ================= -->
+<nav class="tabbar">
+  <button data-page="stat" class="active"><span class="ico">📊</span>统计</button>
+  <button data-page="pick"><span class="ico">🎲</span>选号</button>
+  <button data-page="history"><span class="ico">📋</span>历史</button>
+  <button data-page="data"><span class="ico">⚙️</span>数据</button>
+</nav>
+
 <div class="container">
 
   <!-- ================= 统计页 ================= -->
@@ -69,25 +77,27 @@
   <section id="page-pick" class="hidden">
     <div class="card">
       <h2>加权随机选号</h2>
-      <div class="toolbar">
-        <label for="pickStrategy">策略</label>
-        <select id="pickStrategy" style="flex:1">
-          <option value="balanced" selected>卦象 + 冷热均衡</option>
-          <option value="hot">热号加权</option>
-          <option value="cold">冷号加权</option>
-          <option value="gua">卦象主导</option>
-          <option value="pure">纯随机（对照）</option>
-        </select>
+      <div class="pick-controls">
+        <div class="toolbar">
+          <label for="pickStrategy">策略</label>
+          <select id="pickStrategy" style="flex:1">
+            <option value="balanced" selected>卦象 + 冷热均衡</option>
+            <option value="hot">热号加权</option>
+            <option value="cold">冷号加权</option>
+            <option value="gua">卦象主导</option>
+            <option value="pure">纯随机（对照）</option>
+          </select>
+        </div>
+        <div class="toolbar">
+          <label for="guaDate">起卦日</label>
+          <input type="date" id="guaDate" style="flex:1">
+        </div>
+        <div class="toolbar">
+          <label for="guaHour">时辰</label>
+          <select id="guaHour" style="flex:1"></select>
+        </div>
+        <button class="btn-primary" id="btnPick">开始选号</button>
       </div>
-      <div class="toolbar">
-        <label for="guaDate">起卦日</label>
-        <input type="date" id="guaDate" style="flex:1">
-      </div>
-      <div class="toolbar">
-        <label for="guaHour">时辰</label>
-        <select id="guaHour" style="flex:1"></select>
-      </div>
-      <button class="btn-primary" id="btnPick" style="margin-top:6px">开始选号</button>
       <div class="result-area" id="pickResult">
         <div class="muted small">点击上方按钮生成一组号码</div>
       </div>
@@ -115,6 +125,9 @@
         </select>
       </div>
       <h2>历史开奖记录<small id="histSummary"></small></h2>
+      <div class="hist-head" aria-hidden="true">
+        <span>期号</span><span>开奖日期</span><span>前区 5 码 · 后区 2 码</span>
+      </div>
       <div class="hist-list" id="histList"></div>
       <button class="btn-ghost" id="btnMore" style="width:100%;margin-top:10px">加载更多</button>
     </div>
@@ -163,14 +176,6 @@
   </section>
 
 </div>
-
-<!-- ================= 底部 Tab ================= -->
-<nav class="tabbar">
-  <button data-page="stat" class="active"><span class="ico">📊</span>统计</button>
-  <button data-page="pick"><span class="ico">🎲</span>选号</button>
-  <button data-page="history"><span class="ico">📋</span>历史</button>
-  <button data-page="data"><span class="ico">⚙️</span>数据</button>
-</nav>
 
 <script src="./data.js"></script>
 <script src="./core.js"></script>
