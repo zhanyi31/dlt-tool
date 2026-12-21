@@ -1,0 +1,18 @@
+DEPLOY_GITHUB_PAGES.md
+  h_b58517e0e607bf 3,17,25,47,51,76,78,83,85,98,114,126,162,176,198
+README.md
+  h_b58517e0e607bf 52,55,100,153
+sw.js
+  h_b58517e0e607bf 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6+huawei.4",
+  "base_commit_sha": "8449c91ce5e934c304c64b96c1a8f26b16f8cb12",
+  "prompts": {},
+  "humans": {
+    "h_b58517e0e607bf": {
+      "author": "zhanyi 30072094 <zhanyi8@h-partners.com>"
+    }
+  }
+}
