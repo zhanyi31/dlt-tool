@@ -1,0 +1,21 @@
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 依赖与构建产物
+node_modules/
+dist/
+*.log
+
+# Vercel 相关（本项目已改用 GitHub Pages，仅保留以防误提交）
+.vercel/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+
+# 本地调试临时文件
+*.tmp
+~$*
