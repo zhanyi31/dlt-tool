@@ -125,42 +125,18 @@
     return draws.slice(Math.max(0, draws.length - parseInt(v, 10)));
   }
 
-  // 热力网格：5 档离散色阶（修复可读性）
-  //
-  // ⚠️ 设计依据（WCAG AA 对比度 ≥ 4.5 实测验算）：
-  //   旧实现用"连续 alpha + ratio>0.55 硬切文字色"，在中间亮度区
-  //   （alpha 0.70~0.95）白字与深字双双不达标（最差 2.75），属功能缺陷。
-  //   现改为 5 档离散色阶，刻意跳过该"中间亮度死区"，浅档配深字、深档配白字。
-  //   实测对比度：浅 11.19/8.91/6.52，深 5.53/8.81（前区）——全部 ≥ 4.5。
-  //   浅色档用 CSS 变量，暗色模式可整体替换；深色档本身够深，两模式通用。
-  var HEAT_SCALE = {
-    light: ["heat-l1", "heat-l2", "heat-l3"],   // 浅→中（配深色字）
-    deep: ["heat-d1", "heat-d2"]                 // 深→更深（配白字）
-  };
-
-  // ratio(0~1) → 档位索引(0~4) + 是否用白字
-  function heatTier(ratio) {
-    if (ratio >= 0.80) return { cls: "heat-d2", fg: "#fff" };
-    if (ratio >= 0.60) return { cls: "heat-d1", fg: "#fff" };
-    if (ratio >= 0.40) return { cls: "heat-l3", fg: "#2c3345" };
-    if (ratio >= 0.20) return { cls: "heat-l2", fg: "#2c3345" };
-    return { cls: "heat-l1", fg: "#2c3345" };
-  }
-
-  function renderHeatGrid(elemId, freq, maxN, tone) {
+  // 频率图：横向条形图（原版结构，宽度 = freq/max × 100%）
+  // 文字仅在浅色背景上（.heat-label / .heat-count），对比度天然充足，无需色阶逻辑。
+  function renderFreqBars(elemId, freq, maxN, kind) {
     var max = 0, i;
     for (i = 1; i <= maxN; i++) if (freq[i] > max) max = freq[i];
     var html = "";
     for (i = 1; i <= maxN; i++) {
-      var ratio = max ? freq[i] / max : 0;
-      var tier = heatTier(ratio);
-      // 微型进度条宽度（同一 ratio，视觉暗示强弱）
-      var barW = Math.max(8, Math.round(ratio * 100));
-      html += '<div class="heat-cell ' + tier.cls + '" data-tone="' + tone +
-        '" style="color:' + tier.fg + '" title="' + D.pad2(i) + " 号：出现 " + freq[i] + ' 次">' +
-        '<span class="hc-num">' + D.pad2(i) + "</span>" +
-        '<span class="cnt">' + freq[i] + "次</span>" +
-        '<span class="hc-bar" style="width:' + barW + '%"></span>' +
+      var pct = max ? Math.round(freq[i] / max * 100) : 0;
+      html += '<div class="heat-bar-row">' +
+        '<span class="heat-label">' + D.pad2(i) + "</span>" +
+        '<div class="heat-track"><div class="heat-fill ' + kind + '" style="width:' + pct + '%"></div></div>' +
+        '<span class="heat-count">' + freq[i] + " 次</span>" +
         "</div>";
     }
     $(elemId).innerHTML = html;
@@ -170,8 +146,8 @@
     var ws = windowDraws();
     if (!ws.length) return;
     var st = D.makeStat(ws);
-    renderHeatGrid("heatFront", st.freqF, 35, "front");
-    renderHeatGrid("heatBack", st.freqB, 12, "back");
+    renderFreqBars("freqFront", st.freqF, 35, "front");
+    renderFreqBars("freqBack", st.freqB, 12, "back");
     $("statRange").textContent = "统计范围：" + ws[0].issue + " – " + ws[ws.length - 1].issue + "（共 " + ws.length + " 期）";
     renderHotCold(st);
     renderShape(st);
@@ -233,31 +209,32 @@
   }
 
   // ---------------- 历史页 ----------------
-  function histItemHTML(d) {
-    var f = d.front.map(function (x) { return D.pad2(x); }).join(" ");
-    var b = d.back.map(function (x) { return D.pad2(x); }).join(" ");
-    return '<div class="hist-item">' +
-      '<div class="hist-meta"><div class="iss">' + esc(d.issue) + '</div><div class="dt">' + esc(d.date) + "</div></div>" +
-      '<div class="hist-nums"><span class="numball front small">' + f.split(" ")[0] + "</span>" +
-      '<span class="numball front small">' + f.split(" ")[1] + "</span>" +
-      '<span class="numball front small">' + f.split(" ")[2] + "</span>" +
-      '<span class="numball front small">' + f.split(" ")[3] + "</span>" +
-      '<span class="numball front small">' + f.split(" ")[4] + "</span>" +
-      '<span class="numball back small">' + b.split(" ")[0] + "</span>" +
-      '<span class="numball back small">' + b.split(" ")[1] + "</span></div></div>";
+  // 历史页：表格行（原版 table 结构）
+  function histRowHTML(d) {
+    var front = d.front.map(function (x) { return '<span class="numball front small">' + D.pad2(x) + "</span>"; }).join("");
+    var back = d.back.map(function (x) { return '<span class="numball back small">' + D.pad2(x) + "</span>"; }).join("");
+    return "<tr>" +
+      "<td>" + esc(d.issue) + "</td>" +
+      "<td>" + esc(d.date) + "</td>" +
+      "<td>" + front + "</td>" +
+      "<td>" + back + "</td>" +
+      "</tr>";
   }
 
   function renderHistory(reset) {
     if (reset) histShown = parseInt($("histCount").value, 10);
     var reversed = draws.slice().reverse();
     var ws = reversed.slice(0, histShown);
+    var body = $("histBody");
+    if (!body) return;
     if (!ws.length) {
-      $("histList").innerHTML = emptyStateHTML("暂无开奖数据，可在「数据」页联网更新或手动导入");
+      body.innerHTML = '<tr><td colspan="4" class="muted">' +
+        "暂无开奖数据，可在「数据」页联网更新或手动导入</td></tr>";
       $("histSummary").textContent = "";
       $("btnMore").classList.add("hidden");
       return;
     }
-    $("histList").innerHTML = ws.map(histItemHTML).join("");
+    body.innerHTML = ws.map(histRowHTML).join("");
     $("histSummary").textContent = "已显示 " + ws.length + " / " + draws.length + " 期";
     $("btnMore").classList.toggle("hidden", histShown >= draws.length);
   }
@@ -463,36 +440,6 @@
     renderGua(D.calcGua(parseGuaDate(), parseInt($("guaHour").value, 10)));
   }
 
-  // ---------------- 免责声明折叠（默认收起，首屏仍可感知） ----------------
-  function initDisclaimer() {
-    var btn = $("discToggle");
-    var full = $("discFull");
-    if (!btn || !full) return;
-    btn.addEventListener("click", function () {
-      var open = btn.getAttribute("aria-expanded") === "true";
-      btn.setAttribute("aria-expanded", open ? "false" : "true");
-      full.hidden = open;
-    });
-  }
-
-  // ---------------- 骨架屏 / 空状态（极轻量） ----------------
-  function showSkeleton(elemId, kind, count) {
-    var el = $(elemId);
-    if (!el) return;
-    var html = "", i;
-    for (i = 0; i < count; i++) {
-      html += '<div class="skeleton ' + kind + '"></div>';
-    }
-    el.innerHTML = html;
-  }
-
-  function emptyStateHTML(text) {
-    return '<div class="empty-state">' +
-      '<svg class="es-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
-      '<circle cx="12" cy="12" r="9"/><path d="M9 9h.01M15 9h.01"/><path d="M9 15c1-1.2 2-1.8 3-1.8s2 .6 3 1.8"/></svg>' +
-      esc(text) + "</div>";
-  }
-
   // ---------------- PWA ----------------
   function registerSW() {
     if (!("serviceWorker" in navigator)) {
@@ -514,7 +461,6 @@
 
   // ---------------- 初始化 ----------------
   function init() {
-    initDisclaimer();
     var ok = loadEmbedded();
     applyCache();
     if (ok) meta = buildMeta(meta.source);

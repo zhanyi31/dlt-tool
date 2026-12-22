@@ -16,26 +16,20 @@
 </head>
 <body>
 
-<!-- 免责声明：首屏常驻，默认收起为一行，可展开完整说明 -->
-<div class="disclaimer-bar" id="disclaimerBar">
-  <button class="disc-toggle" id="discToggle" aria-expanded="false" aria-controls="discFull">
-    <span class="disc-dot" aria-hidden="true"></span>
-    <span class="disc-brief">仅供娱乐，不改变实际中奖概率</span>
-    <svg class="disc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-  </button>
-  <div class="disc-full" id="discFull" hidden>
-    彩票每期开奖相互独立且完全随机。本工具的统计分析只能描述<b>已发生的历史</b>，不能预测未来；
-    卦象选号为传统民俗趣味玩法，<b>不改变、也无法改变任何号码的实际中奖概率</b>。
-    本工具仅供娱乐与数据学习使用，不构成任何购彩建议。请理性购彩，量力而行。
-  </div>
+<div class="container">
+
+<!-- 免责声明：原版橙色条，首屏常驻展开 -->
+<div class="disclaimer">
+  <b>仅供娱乐</b>：彩票开奖相互独立且完全随机，本工具的分析与选号<b>不改变实际中奖概率</b>。理性购彩，量力而行。
 </div>
 
-<header class="app-header">
+<header>
   <h1>大乐透统计与趣味选号</h1>
-  <div class="data-line" id="dataMeta">数据加载中…</div>
+  <div class="meta" id="dataMeta">数据加载中…</div>
 </header>
 
 <!-- ================= 导航（手机=底部固定 / 桌面=顶部横向） ================= -->
+<div class="nav-wrap">
 <nav class="tabbar">
   <button data-page="stat" class="active" aria-label="统计">
     <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>统计
@@ -50,8 +44,7 @@
     <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>数据
   </button>
 </nav>
-
-<div class="container">
+</div>
 
   <!-- ================= 统计页 ================= -->
   <section id="page-stat">
@@ -68,13 +61,18 @@
       <div class="small muted" id="statRange"></div>
     </div>
 
-    <div class="card card-hero">
-      <h2>号码出现频率<small>色阶深浅代表出现次数，底部细条为相对强度</small></h2>
-      <div class="small muted">前区 01–35</div>
-      <div class="heat-grid" id="heatFront"></div>
-      <div class="small muted" style="margin-top:12px">后区 01–12</div>
-      <div class="heat-grid" id="heatBack"></div>
-      <div class="heat-legend">颜色越深 = 该窗口内出现次数越多</div>
+    <div class="card">
+      <h2>号码出现频率 <small>窗口内各号码出现次数（红=前区 01–35，蓝=后区 01–12）</small></h2>
+      <div class="freq-flex">
+        <div class="freq-block">
+          <b>前区</b>
+          <div id="freqFront"></div>
+        </div>
+        <div class="freq-block">
+          <b>后区</b>
+          <div id="freqBack"></div>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -140,11 +138,15 @@
         </select>
       </div>
       <h2>历史开奖记录<small id="histSummary"></small></h2>
-      <div class="hist-head" aria-hidden="true">
-        <span>期号</span><span>开奖日期</span><span>前区 5 码 · 后区 2 码</span>
+      <div class="table-wrap">
+        <table id="histTable">
+          <thead>
+            <tr><th>期号</th><th>开奖日期</th><th>前区号码</th><th>后区号码</th></tr>
+          </thead>
+          <tbody id="histBody"></tbody>
+        </table>
       </div>
-      <div class="hist-list" id="histList"></div>
-      <button class="btn-ghost" id="btnMore" style="width:100%;margin-top:10px">加载更多</button>
+      <button class="btn-update" id="btnMore" style="width:100%;margin-top:10px;justify-content:center">加载更多</button>
     </div>
   </section>
 

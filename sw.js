@@ -9,7 +9,7 @@
  */
 "use strict";
 
-var CACHE_VERSION = "dlt-tool-v3";
+var CACHE_VERSION = "dlt-tool-v4";
 var SHELL_CACHE = CACHE_VERSION + "-shell";
 var RUNTIME_CACHE = CACHE_VERSION + "-runtime";
 
