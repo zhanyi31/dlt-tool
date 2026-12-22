@@ -1,0 +1,16 @@
+core.js
+  h_b58517e0e607bf 75-76,80-88,95-100,107-108,119-120,124,134,141-147,160-166,169-175,284-295,304-305,334
+sw.js
+  h_b58517e0e607bf 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6+huawei.4",
+  "base_commit_sha": "e14cb4ebe8d17e4d141f407fed9a28cda867cdae",
+  "prompts": {},
+  "humans": {
+    "h_b58517e0e607bf": {
+      "author": "zhanyi 30072094 <zhanyi8@h-partners.com>"
+    }
+  }
+}
