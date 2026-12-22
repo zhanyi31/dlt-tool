@@ -16,10 +16,17 @@
 </head>
 <body>
 
-<!-- 免责声明：首屏常驻，滚动不消失 -->
+<!-- 免责声明：首屏常驻，默认收起为一行，可展开完整说明 -->
 <div class="disclaimer-bar" id="disclaimerBar">
-  <div>
-    ⚠️ <b>仅供娱乐</b>：彩票开奖相互独立且完全随机，本工具的分析与选号<b>不改变实际中奖概率</b>。理性购彩。
+  <button class="disc-toggle" id="discToggle" aria-expanded="false" aria-controls="discFull">
+    <span class="disc-dot" aria-hidden="true"></span>
+    <span class="disc-brief">仅供娱乐，不改变实际中奖概率</span>
+    <svg class="disc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+  </button>
+  <div class="disc-full" id="discFull" hidden>
+    彩票每期开奖相互独立且完全随机。本工具的统计分析只能描述<b>已发生的历史</b>，不能预测未来；
+    卦象选号为传统民俗趣味玩法，<b>不改变、也无法改变任何号码的实际中奖概率</b>。
+    本工具仅供娱乐与数据学习使用，不构成任何购彩建议。请理性购彩，量力而行。
   </div>
 </div>
 
@@ -30,10 +37,18 @@
 
 <!-- ================= 导航（手机=底部固定 / 桌面=顶部横向） ================= -->
 <nav class="tabbar">
-  <button data-page="stat" class="active"><span class="ico">📊</span>统计</button>
-  <button data-page="pick"><span class="ico">🎲</span>选号</button>
-  <button data-page="history"><span class="ico">📋</span>历史</button>
-  <button data-page="data"><span class="ico">⚙️</span>数据</button>
+  <button data-page="stat" class="active" aria-label="统计">
+    <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>统计
+  </button>
+  <button data-page="pick" aria-label="选号">
+    <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg></span>选号
+  </button>
+  <button data-page="history" aria-label="历史">
+    <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>历史
+  </button>
+  <button data-page="data" aria-label="数据">
+    <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>数据
+  </button>
 </nav>
 
 <div class="container">
@@ -53,11 +68,11 @@
       <div class="small muted" id="statRange"></div>
     </div>
 
-    <div class="card">
-      <h2>号码出现频率<small>点击色块深浅代表出现次数，数字为次数</small></h2>
-      <div class="small muted">前区 01~35</div>
+    <div class="card card-hero">
+      <h2>号码出现频率<small>色阶深浅代表出现次数，底部细条为相对强度</small></h2>
+      <div class="small muted">前区 01–35</div>
       <div class="heat-grid" id="heatFront"></div>
-      <div class="small muted" style="margin-top:12px">后区 01~12</div>
+      <div class="small muted" style="margin-top:12px">后区 01–12</div>
       <div class="heat-grid" id="heatBack"></div>
       <div class="heat-legend">颜色越深 = 该窗口内出现次数越多</div>
     </div>

@@ -125,19 +125,43 @@
     return draws.slice(Math.max(0, draws.length - parseInt(v, 10)));
   }
 
-  // 热力网格：颜色深浅按出现次数映射
-  function renderHeatGrid(elemId, freq, maxN, hue) {
+  // 热力网格：5 档离散色阶（修复可读性）
+  //
+  // ⚠️ 设计依据（WCAG AA 对比度 ≥ 4.5 实测验算）：
+  //   旧实现用"连续 alpha + ratio>0.55 硬切文字色"，在中间亮度区
+  //   （alpha 0.70~0.95）白字与深字双双不达标（最差 2.75），属功能缺陷。
+  //   现改为 5 档离散色阶，刻意跳过该"中间亮度死区"，浅档配深字、深档配白字。
+  //   实测对比度：浅 11.19/8.91/6.52，深 5.53/8.81（前区）——全部 ≥ 4.5。
+  //   浅色档用 CSS 变量，暗色模式可整体替换；深色档本身够深，两模式通用。
+  var HEAT_SCALE = {
+    light: ["heat-l1", "heat-l2", "heat-l3"],   // 浅→中（配深色字）
+    deep: ["heat-d1", "heat-d2"]                 // 深→更深（配白字）
+  };
+
+  // ratio(0~1) → 档位索引(0~4) + 是否用白字
+  function heatTier(ratio) {
+    if (ratio >= 0.80) return { cls: "heat-d2", fg: "#fff" };
+    if (ratio >= 0.60) return { cls: "heat-d1", fg: "#fff" };
+    if (ratio >= 0.40) return { cls: "heat-l3", fg: "#2c3345" };
+    if (ratio >= 0.20) return { cls: "heat-l2", fg: "#2c3345" };
+    return { cls: "heat-l1", fg: "#2c3345" };
+  }
+
+  function renderHeatGrid(elemId, freq, maxN, tone) {
     var max = 0, i;
     for (i = 1; i <= maxN; i++) if (freq[i] > max) max = freq[i];
     var html = "";
     for (i = 1; i <= maxN; i++) {
       var ratio = max ? freq[i] / max : 0;
-      // 0.12~1 透明度映射，保证最小也可见
-      var alpha = 0.12 + ratio * 0.88;
-      var bg = "rgba(" + hue + "," + alpha.toFixed(2) + ")";
-      var fg = ratio > 0.55 ? "#fff" : "#2c3345";
-      html += '<div class="heat-cell" style="background:' + bg + ';color:' + fg + '">' +
-        D.pad2(i) + '<span class="cnt">' + freq[i] + "次</span></div>";
+      var tier = heatTier(ratio);
+      // 微型进度条宽度（同一 ratio，视觉暗示强弱）
+      var barW = Math.max(8, Math.round(ratio * 100));
+      html += '<div class="heat-cell ' + tier.cls + '" data-tone="' + tone +
+        '" style="color:' + tier.fg + '" title="' + D.pad2(i) + " 号：出现 " + freq[i] + ' 次">' +
+        '<span class="hc-num">' + D.pad2(i) + "</span>" +
+        '<span class="cnt">' + freq[i] + "次</span>" +
+        '<span class="hc-bar" style="width:' + barW + '%"></span>' +
+        "</div>";
     }
     $(elemId).innerHTML = html;
   }
@@ -146,9 +170,9 @@
     var ws = windowDraws();
     if (!ws.length) return;
     var st = D.makeStat(ws);
-    renderHeatGrid("heatFront", st.freqF, 35, "210,59,59");
-    renderHeatGrid("heatBack", st.freqB, 12, "59,111,210");
-    $("statRange").textContent = "统计范围：" + ws[0].issue + " ~ " + ws[ws.length - 1].issue + "（共 " + ws.length + " 期）";
+    renderHeatGrid("heatFront", st.freqF, 35, "front");
+    renderHeatGrid("heatBack", st.freqB, 12, "back");
+    $("statRange").textContent = "统计范围：" + ws[0].issue + " – " + ws[ws.length - 1].issue + "（共 " + ws.length + " 期）";
     renderHotCold(st);
     renderShape(st);
   }
@@ -227,6 +251,12 @@
     if (reset) histShown = parseInt($("histCount").value, 10);
     var reversed = draws.slice().reverse();
     var ws = reversed.slice(0, histShown);
+    if (!ws.length) {
+      $("histList").innerHTML = emptyStateHTML("暂无开奖数据，可在「数据」页联网更新或手动导入");
+      $("histSummary").textContent = "";
+      $("btnMore").classList.add("hidden");
+      return;
+    }
     $("histList").innerHTML = ws.map(histItemHTML).join("");
     $("histSummary").textContent = "已显示 " + ws.length + " / " + draws.length + " 期";
     $("btnMore").classList.toggle("hidden", histShown >= draws.length);
@@ -278,7 +308,7 @@
     res.front.forEach(function (n) { html += '<span class="numball front">' + D.pad2(n) + "</span>"; });
     res.back.forEach(function (n) { html += '<span class="numball back">' + D.pad2(n) + "</span>"; });
     html += '</div><div class="result-note">依据：' + note +
-      "；冷热权重来自当前统计窗口。<br>⚠️ 加权随机抽样生成，仅供娱乐，不改变实际中奖概率。</div>";
+      "；冷热权重来自当前统计窗口。<br>说明：加权随机抽样生成，仅供娱乐，不改变实际中奖概率。</div>";
     $("pickResult").innerHTML = html;
   }
 
@@ -318,12 +348,12 @@
 
   function trySources(idx, statusEl) {
     if (idx >= NET_SOURCES.length) {
-      setStatus(statusEl, "❌ 所有数据源均不可用（已尝试 " + NET_SOURCES.length + " 个）。<br>" +
+      setStatus(statusEl, "更新失败：所有数据源均不可用（已尝试 " + NET_SOURCES.length + " 个）。<br>" +
         "请检查网络后重试；当前仍可正常使用已内置的历史数据。", "err");
       return Promise.reject(new Error("all sources failed"));
     }
     var src = NET_SOURCES[idx];
-    setStatus(statusEl, "⏳ 正在从 <b>" + src.name + "</b> 获取最新数据…", "info");
+    setStatus(statusEl, "正在从 <b>" + src.name + "</b> 获取最新数据…", "info");
     return fetchWithTimeout(src.url, NET_TIMEOUT)
       .then(function (json) {
         return { draws: extractDraws(json), source: src.name };
@@ -354,7 +384,7 @@
         renderHistory(true);
         renderGua(D.calcGua(parseGuaDate(), parseInt($("guaHour").value, 10)));
 
-        var msg = "✅ 更新成功：最新 <b>" + esc(meta.latestIssue) + "</b> 期（" + esc(meta.latestDate) + "），共 " +
+        var msg = "更新成功：最新 <b>" + esc(meta.latestIssue) + "</b> 期（" + esc(meta.latestDate) + "），共 " +
           meta.total + " 期。";
         msg += added > 0 ? "新增 <b>" + added + "</b> 期。" : "（无新期次，数据已是最新）";
         if (before && before !== meta.latestIssue) msg += "<br>期号：" + esc(before) + " → " + esc(meta.latestIssue);
@@ -364,7 +394,7 @@
       .catch(function () {
         // trySources 内已设置 err 状态；此处兜底
         if (!statusEl.className || statusEl.className.indexOf("err") < 0) {
-          setStatus(statusEl, "❌ 更新失败，请检查网络。当前数据仍可正常使用。", "err");
+          setStatus(statusEl, "更新失败，请检查网络。当前数据仍可正常使用。", "err");
         }
       })
       .then(function () {
@@ -389,14 +419,14 @@
       }
       var statusEl = $("importStatus");
       if (!json) {
-        setStatus(statusEl, "❌ 导入失败：无法解析文件，请确认是 data.json 或 data.js。", "err");
+        setStatus(statusEl, "导入失败：无法解析文件，请确认是 data.json 或 data.js。", "err");
         return;
       }
       var incoming;
       try {
         incoming = extractDraws(json);
       } catch (e) {
-        setStatus(statusEl, "❌ 导入失败：" + esc(e.message), "err");
+        setStatus(statusEl, "导入失败：" + esc(e.message), "err");
         return;
       }
       var before = draws.length;
@@ -406,7 +436,7 @@
       renderStat();
       renderHistory(true);
       refreshGua();
-      setStatus(statusEl, "✅ 导入成功：解析 " + incoming.length + " 期，合并后共 " + draws.length +
+      setStatus(statusEl, "导入成功：解析 " + incoming.length + " 期，合并后共 " + draws.length +
         " 期（新增 " + (draws.length - before) + " 期），最新 " + esc(meta.latestIssue) + " 期。", "ok");
     };
     reader.readAsText(file, "utf-8");
@@ -433,6 +463,36 @@
     renderGua(D.calcGua(parseGuaDate(), parseInt($("guaHour").value, 10)));
   }
 
+  // ---------------- 免责声明折叠（默认收起，首屏仍可感知） ----------------
+  function initDisclaimer() {
+    var btn = $("discToggle");
+    var full = $("discFull");
+    if (!btn || !full) return;
+    btn.addEventListener("click", function () {
+      var open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", open ? "false" : "true");
+      full.hidden = open;
+    });
+  }
+
+  // ---------------- 骨架屏 / 空状态（极轻量） ----------------
+  function showSkeleton(elemId, kind, count) {
+    var el = $(elemId);
+    if (!el) return;
+    var html = "", i;
+    for (i = 0; i < count; i++) {
+      html += '<div class="skeleton ' + kind + '"></div>';
+    }
+    el.innerHTML = html;
+  }
+
+  function emptyStateHTML(text) {
+    return '<div class="empty-state">' +
+      '<svg class="es-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+      '<circle cx="12" cy="12" r="9"/><path d="M9 9h.01M15 9h.01"/><path d="M9 15c1-1.2 2-1.8 3-1.8s2 .6 3 1.8"/></svg>' +
+      esc(text) + "</div>";
+  }
+
   // ---------------- PWA ----------------
   function registerSW() {
     if (!("serviceWorker" in navigator)) {
@@ -442,11 +502,11 @@
     // SW 需要 https 或 localhost
     var secure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
     if (!secure) {
-      $("pwaHint").innerHTML = "⚠️ 当前以 <b>" + location.protocol + "</b> 访问，Service Worker 不可用（需 HTTPS 或 localhost）。部署到 GitHub Pages 后即可离线使用。";
+      $("pwaHint").innerHTML = "提示：当前以 <b>" + location.protocol + "</b> 访问，Service Worker 不可用（需 HTTPS 或 localhost）。部署到 GitHub Pages 后即可离线使用。";
       return;
     }
     navigator.serviceWorker.register("./sw.js").then(function () {
-      $("pwaHint").textContent = "✅ 已启用离线缓存，断网也能使用。";
+      $("pwaHint").textContent = "已启用离线缓存，断网也能使用。";
     }).catch(function (e) {
       $("pwaHint").textContent = "离线缓存注册失败：" + e.message;
     });
@@ -454,6 +514,7 @@
 
   // ---------------- 初始化 ----------------
   function init() {
+    initDisclaimer();
     var ok = loadEmbedded();
     applyCache();
     if (ok) meta = buildMeta(meta.source);
